@@ -219,14 +219,14 @@ Create WireGuard tunnel between OPNsense Router and DShield Honeypot
 1. Configure additional logging on DShield Sensor for web logs, ssh/telnet (cowrie), Firewall, and Honeypot Downloads/Uploads
     1. Web Logs
         - `/srv/log/webhoneypot_YYYY-mm-dd.json`
-            - Data retention: Infinite
+            - Retention: No fixed limit, but DShield's `status.sh` deletes files older than 30 days when it runs
             - Set `enable_local_logs` to `true` in `/srv/dshield/etc/dshield.ini` and restart honeypot
     2. SSH / telnet logs
         - `/srv/cowrie/var/log/cowrie/cowrie.json.YYYY-mm-dd`
             - Retention: 8 Days
     3. SSH / telnet tty files
         - `/srv/cowrie/var/lib/cowrie/tty/{hash-in-hex}`
-            - Retention: Infinite
+            - Retention: No fixed limit, but `status.sh` deletes files older than 30 days when it runs
             - set `ttylog` to `true` in `/srv/cowrie/etc/cowrie.cfg`
     4. Firewall logs
         - `/var/log/dshield.log`
@@ -249,7 +249,9 @@ Create WireGuard tunnel between OPNsense Router and DShield Honeypot
         ![Malware protection set to Detect](images/malware-detect.png)
 
 3. Configure Log forwarding ingestion policies
-    1. Web Logs: `/srv/log/webhoneypot_*.json`
+    1. Web Logs:
+
+        ![Web log integration](images/web-logs.png)
 
     2. SSH / Telnet Logs:
 
@@ -279,6 +281,8 @@ I ran into quite a few issues with the somewhat complex setup I am using.
     - Fix: Set up a WireGuard tunnel from the EC2 instance to my OPNsense router, a tool I hadn't used before which was fun to learn.
 3. Traffic for the WireGuard was being dropped on the DShield Sensor.
     - Fix: Did troubleshooting and added an iptables rule to allow traffic to/from the WireGuard tunnel and configured the service to start on boot.
+4. Web logs were not reaching Security Onion because the integration path was `/srv/log/webhoneypot/*`, a folder that doesn't exist.
+    - Fix: Changed the path to `/srv/log/webhoneypot_*.json` to match the actual files.
 
 ## Sample Dashboard
 
